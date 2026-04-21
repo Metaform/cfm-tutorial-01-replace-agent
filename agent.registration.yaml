@@ -1,0 +1,67 @@
+#
+# Copyright (c) 2026 Metaform Systems, Inc.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Contributors:
+#      Metaform Systems, Inc. - initial API and implementation
+#
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cfm-registration-agent
+  namespace: edc-v
+  labels:
+    app: cfm-registration-agent
+    platform: edcv
+    type: edcv-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cfm-registration-agent
+  template:
+    metadata:
+      labels:
+        app: cfm-registration-agent
+        platform: edcv
+        type: edcv-app
+    spec:
+      containers:
+        - name: cfm-registration-agent
+          image: reg-agent:latest
+          imagePullPolicy: Never
+          command: [ "/root/server" ]
+          args: [
+            "--mode=debug"
+          ]
+          envFrom:
+            - configMapRef:
+                name: telemetry-config # this is created by JAD
+          volumeMounts:
+            - name: cfm-registration-agent-config
+              mountPath: /etc/appname
+              readOnly: true
+      volumes:
+        - name: cfm-registration-agent-config
+          configMap:
+            name: cfm-registration-agent-config
+      restartPolicy: Always
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cfm-registration-agent-config
+  namespace: edc-v
+
+data:
+  agent.registration.env: |
+    uri: nats://nats.edc-v.svc.cluster.local:4222
+    bucket: cfm-bucket
+    stream: cfm-stream
