@@ -14,26 +14,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: cfm-registration-agent
+  name: cfm-new-registration-agent
   namespace: edc-v
   labels:
-    app: cfm-registration-agent
+    app: cfm-new-registration-agent
     platform: edcv
     type: edcv-app
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: cfm-registration-agent
+      app: cfm-new-registration-agent
   template:
     metadata:
       labels:
-        app: cfm-registration-agent
+        app: cfm-new-registration-agent
         platform: edcv
         type: edcv-app
     spec:
       containers:
-        - name: cfm-registration-agent
+        - name: cfm-new-registration-agent
           image: reg-agent:latest
           imagePullPolicy: Never
           command: [ "/root/server" ]
@@ -44,20 +44,20 @@ spec:
             - configMapRef:
                 name: telemetry-config # this is created by JAD
           volumeMounts:
-            - name: cfm-registration-agent-config
+            - name: cfm-new-registration-agent-config
               mountPath: /etc/appname
               readOnly: true
       volumes:
-        - name: cfm-registration-agent-config
+        - name: cfm-new-registration-agent-config
           configMap:
-            name: cfm-registration-agent-config
+            name: cfm-new-registration-agent-config
       restartPolicy: Always
 
 ---
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: cfm-registration-agent-config
+  name: cfm-new-registration-agent-config
   namespace: edc-v
 
 data:

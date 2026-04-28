@@ -24,8 +24,10 @@ func NewProcessor(monitor system.LogMonitor, client http.Client) AlternativeRegi
 
 func (h AlternativeRegistrationProcessor) ProcessDeploy(activityContext api.ActivityContext) api.ActivityResult {
 
-	h.Monitor.Infof("Processing deployment for alternative registration for OID %s", activityContext.OID())
-
+	participantId, ok := activityContext.Value("cfm.participant.id")
+	if ok {
+		h.Monitor.Infof("Oh boy, we're replacing the user registration for participant '%s' on orchestration OID %s", participantId, activityContext.OID())
+	}
 	return api.ActivityResult{Result: api.ActivityResultComplete}
 }
 
